@@ -1,0 +1,9 @@
+aws_region                = "us-east-1"
+cluster_name              = "cicd-tf-dev"
+engine_version            = "REPLACE_WITH_AVAILABLE_ENGINE_VERSION"
+subnet_group_name         = "REPLACE_WITH_PRIVATE_DB_SUBNET_GROUP"
+security_group_ids        = ["sg-REPLACE"]
+final_snapshot_identifier = "cicd-tf-dev-final-001"
+instance_class            = "db.r6g.large"
+deletion_protection       = true
+environment               = "dev"

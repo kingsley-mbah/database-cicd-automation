@@ -1,0 +1,30 @@
+[
+  {
+    "ParameterKey": "ClusterName",
+    "ParameterValue": "cicd-cfn-dev"
+  },
+  {
+    "ParameterKey": "EngineVersion",
+    "ParameterValue": "REPLACE"
+  },
+  {
+    "ParameterKey": "SubnetGroupName",
+    "ParameterValue": "REPLACE"
+  },
+  {
+    "ParameterKey": "SecurityGroupIds",
+    "ParameterValue": "sg-REPLACE"
+  },
+  {
+    "ParameterKey": "InstanceClass",
+    "ParameterValue": "db.r6g.large"
+  },
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "dev"
+  },
+  {
+    "ParameterKey": "ProtectDeletion",
+    "ParameterValue": "true"
+  }
+]

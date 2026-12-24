@@ -1,0 +1,137 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Alternative Aurora PostgreSQL sandbox stack using existing private network resources",
+  "Parameters": {
+    "ClusterName": {
+      "Type": "String"
+    },
+    "EngineVersion": {
+      "Type": "String"
+    },
+    "SubnetGroupName": {
+      "Type": "String"
+    },
+    "SecurityGroupIds": {
+      "Type": "List<AWS::EC2::SecurityGroup::Id>"
+    },
+    "InstanceClass": {
+      "Type": "String",
+      "Default": "db.r6g.large"
+    },
+    "Environment": {
+      "Type": "String",
+      "AllowedValues": [
+        "dev",
+        "qa",
+        "staging",
+        "prod"
+      ],
+      "Default": "dev"
+    },
+    "ProtectDeletion": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "true"
+    }
+  },
+  "Conditions": {
+    "EnableDeletionProtection": {
+      "Fn::Equals": [
+        {
+          "Ref": "ProtectDeletion"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "Cluster": {
+      "Type": "AWS::RDS::DBCluster",
+      "DeletionPolicy": "Snapshot",
+      "UpdateReplacePolicy": "Snapshot",
+      "Properties": {
+        "DBClusterIdentifier": {
+          "Ref": "ClusterName"
+        },
+        "Engine": "aurora-postgresql",
+        "EngineVersion": {
+          "Ref": "EngineVersion"
+        },
+        "DatabaseName": "cicd_lab",
+        "MasterUsername": "dbadmin",
+        "ManageMasterUserPassword": true,
+        "DBSubnetGroupName": {
+          "Ref": "SubnetGroupName"
+        },
+        "VpcSecurityGroupIds": {
+          "Ref": "SecurityGroupIds"
+        },
+        "StorageEncrypted": true,
+        "BackupRetentionPeriod": 7,
+        "DeletionProtection": {
+          "Fn::If": [
+            "EnableDeletionProtection",
+            true,
+            false
+          ]
+        },
+        "CopyTagsToSnapshot": true,
+        "EnableCloudwatchLogsExports": [
+          "postgresql"
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "database-cicd-automation"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "Environment"
+            }
+          }
+        ]
+      }
+    },
+    "Instance": {
+      "Type": "AWS::RDS::DBInstance",
+      "Properties": {
+        "DBInstanceIdentifier": {
+          "Fn::Sub": "${ClusterName}-1"
+        },
+        "DBClusterIdentifier": {
+          "Ref": "Cluster"
+        },
+        "DBInstanceClass": {
+          "Ref": "InstanceClass"
+        },
+        "Engine": "aurora-postgresql",
+        "DBSubnetGroupName": {
+          "Ref": "SubnetGroupName"
+        },
+        "PubliclyAccessible": false
+      }
+    }
+  },
+  "Outputs": {
+    "WriterEndpoint": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Cluster",
+          "Endpoint.Address"
+        ]
+      }
+    },
+    "MasterSecretArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Cluster",
+          "MasterUserSecret.SecretArn"
+        ]
+      }
+    }
+  }
+}

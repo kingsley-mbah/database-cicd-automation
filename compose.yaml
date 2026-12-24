@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: cicd_lab
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?Set generated disposable password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cicd_lab"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - data:/var/lib/postgresql/data
+  liquibase:
+    image: liquibase/liquibase:4.33.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/cicd_lab
+      LIQUIBASE_COMMAND_USERNAME: postgres
+      LIQUIBASE_COMMAND_PASSWORD: ${LAB_DB_PASSWORD:?Set generated disposable password}
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: /liquibase/changelog/db.changelog-master.xml
+    volumes:
+      - ./liquibase:/liquibase/changelog:ro
+    profiles: ["tools"]
+volumes:
+  data:
